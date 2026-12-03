@@ -1,6 +1,6 @@
 # Privacy Policy — My Community
 
-**Last updated: 3 August 2026**
+**Last updated: 3 December 2026**
 
 My Community is a browser extension published by the Citizen Infrastructure Builders Club. It replaces your new tab with a dashboard for the communities you choose, and it manages saved tabs.
 
@@ -8,10 +8,10 @@ This policy describes every piece of information the extension handles and every
 
 ## What stays on your computer
 
-None of this is transmitted anywhere. It lives in your browser's local storage and is removed when you uninstall the extension.
+Unless noted below, none of this is transmitted anywhere. It lives in your browser's local storage and is removed when you uninstall the extension.
 
 - **Saved tabs and collections** — the title and address of each tab you save, and how you have grouped them.
-- **Your settings** — which communities you follow, your theme, which tabs are visible, and your feed preferences.
+- **Your settings** — your theme, which communities you follow, which tabs are visible, and your feed preferences. If you sign in to a community account, some of these are also saved to it; see Community Admin below.
 - **Your Bluesky sign-in** — if you connect Bluesky, the security key and access tokens created during sign-in are stored in your browser and used only to talk to your own Bluesky server.
 - **Your community sign-in** — a session token from Community Admin, the service that manages membership.
 - **Cached feed content** — recently fetched posts, links and events, kept briefly so the dashboard opens quickly.
@@ -22,7 +22,7 @@ Your browsing history is not collected, stored, or transmitted. The extension re
 
 **Bluesky**, only if you choose to connect it. Signing in and reading your feed happens directly between your browser and Bluesky's servers, or whichever server hosts your account. We do not see or store your Bluesky password, and your posts and timeline are not sent to us.
 
-**Community Admin** (`admin.citizeninfra.org`), the membership service for your communities. It receives the email address or Bluesky identity you sign in with, and anything you deliberately submit: a link you suggest to your community's wiki, or a vote you cast on a proposal.
+**Community Admin** (`admin.citizeninfra.org`), the membership service for your communities. It receives the email address or Bluesky identity you sign in with, and anything you deliberately submit: a link you suggest to your community's wiki, or a vote you cast on a proposal. While you are signed in, it also stores your dashboard settings so they follow you between devices: which communities you follow, which feeds you show and in what order, how many items each one shows, your Network feed preferences, and the community skin you chose. Your saved tabs are never sent.
 
 **Scenius Digest**, which supplies community links and events. When you are signed in, requests for events carry a short-lived identity token so that private communities can show you their events. Requests for public content carry no identity.
 
@@ -55,7 +55,7 @@ That is the complete list. The extension makes no other outbound request during 
 
 ## Your data, your control
 
-Everything the extension stores is on your computer. Removing the extension removes all of it. You can export your saved tabs at any time from Settings, and disconnect Bluesky or sign out of your community account without losing your saved tabs.
+Everything the extension stores is on your computer, apart from the dashboard settings saved to your community account while you are signed in. Removing the extension removes everything on your computer. To have the settings saved to your community account deleted, email hello@citizeninfra.org. You can export your saved tabs at any time from Settings, and disconnect Bluesky or sign out of your community account without losing your saved tabs.
 
 To remove information you have submitted to a community — a suggested link, a vote — contact the organisers of that community.
 
