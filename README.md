@@ -60,6 +60,13 @@ Open the Network tab and connect Bluesky to see popular posts from people you fo
 
 ## Changelog
 
+### 0.3.27 — December 2026
+- **One press archives or removes one tab.** Archiving a tab makes the next one slide up under your pointer, so a double-click or a mouse button that repeats could archive several tabs in a row. Archive and Remove now ignore a repeat press that comes straight after, so each press affects a single card.
+- **The "Move to" list works near the bottom of the screen.** It now opens upward when that is where your whole list of collections fits, and scrolling inside it no longer closes it. Clicking its heading no longer opens the tab, and Escape closes it without clearing your search.
+- **Sort a list by when tabs arrived in it.** The new "Recently added" sort puts the tabs you most recently saved, moved or archived into a list at the top, so the Archive can show what you just archived. The sort that was called "Date added" is now "Date saved", which is what it always sorted by. Tabs saved before this version sort by their save date until they move.
+- **Rename a saved tab.** When a site gives its page a vague or missing title, click the pencil beside the tab's title and type your own. Leaving it empty brings back the page's title, and search finds the tab by either name.
+- **Avails polls stay in Participation.** Scheduling polls no longer disappear from the Participation tile between visits.
+
 ### 0.3.26 — September 2026
 - **You can dress your dashboard in a community's own look.** When a community you follow publishes an official skin, it appears under Settings → Appearance → Skin. Preview it first; nothing changes until you choose "Use this skin", and you can return to the My Community default at any time. A skin changes colours, type and corners only. If a community later updates its skin, you are offered the new version rather than switched to it.
 - **Avails polls show up in Participation previews.** Open scheduling polls from your communities now appear in the Participation tile alongside events, and polls from private communities are only requested with your community account.
