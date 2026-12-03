@@ -86,33 +86,36 @@ function.
 
 ## Store description
 
-Structured after DN's, which passed review.
+As submitted with 0.3.27 on 3 December 2026. The store shows descriptions as
+plain text, so headings are bare lines: `**` markers would appear literally.
+Keep the privacy lines in step with `docs/privacy-policy.md`.
 
-> A dashboard for your communities, every time you open a new tab.
->
-> My Community replaces your new tab with the things your communities are doing
-> right now — and keeps your saved tabs in the same place.
->
-> **What you get**
-> - Community digest — links your community is sharing, with previews
-> - Participation — events, sessions and open decisions you can take part in
-> - Network — popular posts from the people you follow on Bluesky
-> - A tab manager — save a tab with one keystroke, restore it whenever
->
-> **How it works**
-> - Choose the communities you follow; the dashboard shows only those
-> - Sign in by email or with Bluesky — both work, neither is required to browse
-> - Save the current tab with Alt+S, or suggest a page to your community's wiki with Alt+Shift+S
-> - Vote on open decisions from the dashboard
->
-> **Privacy-first**
-> - Your saved tabs and settings never leave your computer
-> - No analytics, no tracking, no ads, nothing sold
-> - No third-party requests: the fonts ship with the extension and site icons come from your browser's own cache
-> - Open source, AGPL-3.0
->
-> Built by the Citizen Infrastructure Builders Club — open-source tools for
-> community-level civic participation.
+```
+A dashboard for your communities, every time you open a new tab.
+
+My Community replaces your new tab with the things your communities are doing right now — and keeps your saved tabs in the same place.
+
+What you get
+- Community digest: links your community is sharing, with previews
+- Participation: events, sessions and open decisions you can take part in
+- Network: popular posts from the people you follow on Bluesky
+- A tab manager: save a tab with one keystroke, sort and rename your saved tabs, and open them again whenever you like
+
+How it works
+- Choose the communities you follow; the dashboard shows only those
+- Sign in by email or with Bluesky — both work, neither is required to browse
+- Save the current tab with Alt+S, or suggest a page to your community's wiki with Alt+Shift+S
+- Vote on open decisions from the dashboard
+
+Privacy-first
+- Your saved tabs never leave your computer
+- If you sign in, your dashboard settings sync through your community account so they follow you between devices
+- No analytics, no tracking, no ads, nothing sold
+- No third-party requests: the fonts ship with the extension and site icons come from your browser's own cache
+- Open source, AGPL-3.0
+
+Built by the Citizen Infrastructure Builders Club — open-source tools for community-level civic participation.
+```
 
 **Category:** Extensions → Communication (DN's category; same shape of product).
 
@@ -163,9 +166,9 @@ the citizeninfra.org URL; the point is only that nothing was waiting on it.
 
 ## The upload artifact
 
-`My-Community-v0.3.22-store.zip`, built from `master` and verified: `manifest.json`
-at the archive root, the dev `key` stripped, version `0.3.22`, 9 permissions and
-9 host permissions. Regenerate with `./scripts/package-zip.sh --store` after any
+`My-Community-v0.3.27-store.zip` (3 December 2026), built from the `v0.3.27` tag
+and verified: `manifest.json` at the archive root, the dev `key` stripped, version
+`0.3.27`, 9 permissions and 8 host permissions, all identical to 0.3.26. Regenerate with `./scripts/package-zip.sh --store` after any
 version bump — the ordinary release zip nests its manifest two levels down and
 the store rejects it as missing.
 
