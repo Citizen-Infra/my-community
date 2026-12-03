@@ -1,8 +1,11 @@
-import { useState, useRef, useEffect } from 'preact/hooks';
+import { useState, useRef, useEffect, useLayoutEffect } from 'preact/hooks';
 import { removeTab, moveTab, allTabs, archiveTab } from '../store/tabs';
 import { collections, archiveCollection, touchCollection } from '../store/collections';
 import { tabSort } from '../store/sort';
 import { getFaviconUrl, getDomain } from '../lib/favicon';
+import { displayTitle } from '../lib/tab-records';
+import { chooseMenuPlacement, shouldCloseMenuOnScroll } from '../lib/menu-placement';
+import { destructiveActionGuard } from '../lib/action-guard';
 
 export function TabCard({ tab, tabDrag }) {
   // Derived, never read from the record. Tabs saved before #92 have a
@@ -11,8 +14,10 @@ export function TabCard({ tab, tabDrag }) {
   // field redundant, so nothing has to migrate.
   const favicon = getFaviconUrl(tab.url);
   const [showMenu, setShowMenu] = useState(false);
-  const [menuPos, setMenuPos] = useState(null);
+  const [anchor, setAnchor] = useState(null);
   const menuRef = useRef(null);
+  const moveMenuRef = useRef(null);
+  const moveButtonRef = useRef(null);
 
   useEffect(() => {
     if (!showMenu) return;
@@ -22,19 +27,50 @@ export function TabCard({ tab, tabDrag }) {
       }
     };
     const close = () => setShowMenu(false);
+    // Capture so we also catch scrolling of the .main-content scroller (scroll doesn't
+    // bubble), but ignore the menu's own scrolling (#142).
+    const handleScroll = (e) => {
+      if (shouldCloseMenuOnScroll(moveMenuRef.current, e.target)) close();
+    };
+    const handleKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      close();
+      moveButtonRef.current?.focus();
+    };
     document.addEventListener('mousedown', handleClick);
-    // Capture so we also catch scrolling of the .main-content scroller (scroll doesn't bubble).
-    window.addEventListener('scroll', close, true);
+    document.addEventListener('keydown', handleKey);
+    window.addEventListener('scroll', handleScroll, true);
     window.addEventListener('resize', close);
     return () => {
       document.removeEventListener('mousedown', handleClick);
-      window.removeEventListener('scroll', close, true);
+      document.removeEventListener('keydown', handleKey);
+      window.removeEventListener('scroll', handleScroll, true);
       window.removeEventListener('resize', close);
     };
   }, [showMenu]);
 
+  // Place the menu once its real height is known, before it paints (#142): open
+  // whichever side fits the whole list, then move focus into it.
+  useLayoutEffect(() => {
+    const el = moveMenuRef.current;
+    if (!showMenu || !anchor || !el) return;
+    const placement = chooseMenuPlacement({
+      buttonTop: anchor.top,
+      buttonBottom: anchor.bottom,
+      viewportHeight: window.innerHeight,
+      contentHeight: el.scrollHeight,
+    });
+    el.style.top = placement.top != null ? `${placement.top}px` : 'auto';
+    el.style.bottom = placement.bottom != null ? `${placement.bottom}px` : 'auto';
+    el.style.maxHeight = `${placement.maxHeight}px`;
+    el.style.visibility = 'visible';
+    el.querySelector('.tab-move-menu-item')?.focus({ preventScroll: true });
+  }, [showMenu, anchor]);
+
   // Anchor the menu to the button's on-screen rect with position: fixed so it escapes
-  // the .main-content overflow clip. Flip upward when there isn't room below.
+  // the .main-content overflow clip. Its side is chosen after it renders, once its
+  // height is known (see the layout effect above).
   const toggleMenu = (e) => {
     e.stopPropagation();
     if (showMenu) {
@@ -42,19 +78,7 @@ export function TabCard({ tab, tabDrag }) {
       return;
     }
     const rect = e.currentTarget.getBoundingClientRect();
-    const margin = 6;
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const spaceAbove = rect.top;
-    const openUp = spaceBelow < 220 && spaceAbove > spaceBelow;
-    const pos = { right: window.innerWidth - rect.right };
-    if (openUp) {
-      pos.bottom = window.innerHeight - rect.top + margin;
-      pos.maxHeight = spaceAbove - margin * 2;
-    } else {
-      pos.top = rect.bottom + margin;
-      pos.maxHeight = spaceBelow - margin * 2;
-    }
-    setMenuPos(pos);
+    setAnchor({ top: rect.top, bottom: rect.bottom, right: window.innerWidth - rect.right });
     setShowMenu(true);
   };
 
@@ -64,6 +88,7 @@ export function TabCard({ tab, tabDrag }) {
 
   const handleRemove = async (e) => {
     e.stopPropagation();
+    if (!destructiveActionGuard.attempt()) return;
     await removeTab(tab.id);
   };
 
@@ -82,6 +107,7 @@ export function TabCard({ tab, tabDrag }) {
 
   const handleArchive = async (e) => {
     e.stopPropagation();
+    if (!destructiveActionGuard.attempt()) return;
     await archiveTab(tab.id);
   };
 
@@ -105,12 +131,13 @@ export function TabCard({ tab, tabDrag }) {
         }}
       />
       <div class="tab-info">
-        <div class="tab-title" title={tab.title}>{tab.title}</div>
+        <div class="tab-title" title={displayTitle(tab)}>{displayTitle(tab)}</div>
         <div class="tab-domain" title={tab.url}>{getDomain(tab.url)}</div>
       </div>
       <div class={`tab-actions ${showMenu ? 'menu-open' : ''}`} ref={menuRef}>
         {otherCollections.length > 0 && (
           <button
+            ref={moveButtonRef}
             class="tab-action-btn"
             onClick={toggleMenu}
             title="Move to collection"
@@ -135,15 +162,15 @@ export function TabCard({ tab, tabDrag }) {
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
-        {showMenu && menuPos && (
+        {showMenu && anchor && (
           <div
+            ref={moveMenuRef}
             class="tab-move-menu"
-            style={{
-              top: menuPos.top != null ? `${menuPos.top}px` : 'auto',
-              bottom: menuPos.bottom != null ? `${menuPos.bottom}px` : 'auto',
-              right: `${menuPos.right}px`,
-              maxHeight: `${menuPos.maxHeight}px`,
-            }}
+            // Hidden until the layout effect has measured and placed it.
+            style={{ top: '0px', right: `${anchor.right}px`, visibility: 'hidden' }}
+            // The menu sits inside the card; a click on its heading or padding
+            // must not fall through and open the tab (#142).
+            onClick={(e) => e.stopPropagation()}
           >
             <div class="tab-move-menu-title">Move to</div>
             {otherCollections.map((col) => (
