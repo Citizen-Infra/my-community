@@ -45,6 +45,8 @@ export function ImportModal({ onClose }) {
           url: t.url,
           favicon: '',
           createdAt: t.createdAt,
+          addedAt: t.addedAt,
+          customTitle: t.customTitle,
         }));
         if (tabsData.length > 0) {
           await addTabs(col.id, tabsData);

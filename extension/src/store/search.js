@@ -1,6 +1,7 @@
 import { signal, computed } from '@preact/signals';
 import { allTabs } from './tabs';
 import { collections } from './collections';
+import { tabMatchesQuery } from '../lib/tab-records';
 
 export const searchQuery = signal('');
 
@@ -8,10 +9,7 @@ export const searchResults = computed(() => {
   const q = searchQuery.value.toLowerCase().trim();
   if (!q) return [];
 
-  const matched = allTabs.value.filter(
-    (t) =>
-      t.title.toLowerCase().includes(q) || t.url.toLowerCase().includes(q)
-  );
+  const matched = allTabs.value.filter((t) => tabMatchesQuery(t, q));
 
   // Group by collection
   const grouped = {};
