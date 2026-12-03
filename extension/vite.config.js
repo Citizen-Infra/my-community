@@ -20,11 +20,17 @@ import { readFileSync, writeFileSync } from 'node:fs';
 // to correct. closeBundle runs last. Verified by building and reading back
 // dist/manifest.json.
 function stampManifestVersion() {
+  let outDir = resolve(__dirname, 'dist');
   return {
     name: 'stamp-manifest-version',
+    // Stamp the folder this build actually writes to: a release built with
+    // --outDir elsewhere otherwise ships the 0.0.0 placeholder.
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
     closeBundle() {
       const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8'));
-      const out = resolve(__dirname, 'dist/manifest.json');
+      const out = resolve(outDir, 'manifest.json');
       const manifest = JSON.parse(readFileSync(out, 'utf8'));
       manifest.version = pkg.version;
       writeFileSync(out, `${JSON.stringify(manifest, null, 2)}\n`);
