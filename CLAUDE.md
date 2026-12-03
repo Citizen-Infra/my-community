@@ -27,7 +27,7 @@ cd web && npm run dev           # Responsive web companion
 cd web && npm run build         # Production bundle; rejects Chrome-only modules
 ```
 
-Railway builds from the repository root using `railway.json`; do not set the service root to `web/`, because the web bundle imports shared source from `extension/src/`.
+Railway builds from the repository root using `railway.json`; do not set the service root to `web/`, because the web bundle imports shared source from `extension/src/`. The service deploys only when a commit changes `web/**`, `extension/src/**` or `railway.json` (watch paths set on the Railway service, not in `railway.json`), so docs and lock-file-only commits in `extension/` show as SKIPPED.
 
 After building, reload at `chrome://extensions` (Developer mode, Load unpacked -> `extension/dist/`).
 
