@@ -72,7 +72,8 @@ export function MainContent() {
                 options={[
                   { value: 'manual', label: 'Manual' },
                   { value: 'name', label: 'Name' },
-                  { value: 'created', label: 'Date added' },
+                  { value: 'added', label: 'Recently added' },
+                  { value: 'created', label: 'Date saved' },
                 ]}
               />
             </>

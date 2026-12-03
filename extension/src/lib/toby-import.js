@@ -15,7 +15,15 @@ export function parseTobyExport(data) {
       updatedAt: col.updatedAt,
       tabs: data.tabs
         .filter((t) => t.collectionId === col.id)
-        .map((t) => ({ title: t.title, url: t.url, createdAt: t.createdAt })),
+        .map((t) => ({
+          title: t.title,
+          url: t.url,
+          createdAt: t.createdAt,
+          // A restore keeps when the tab entered its list (or its save date for
+          // exports made before addedAt existed) and the user's own title.
+          addedAt: t.addedAt ?? t.createdAt,
+          ...(t.customTitle ? { customTitle: t.customTitle } : {}),
+        })),
     }));
   }
 

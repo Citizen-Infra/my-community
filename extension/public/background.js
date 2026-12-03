@@ -96,6 +96,7 @@ function getMaxTabOrder(db, collectionId) {
 
 function saveTab(db, collectionId, title, url, favicon, order) {
   return new Promise((resolve, reject) => {
+    const now = Date.now();
     const tab = {
       id: crypto.randomUUID(),
       collectionId,
@@ -103,7 +104,9 @@ function saveTab(db, collectionId, title, url, favicon, order) {
       url,
       favicon,
       order,
-      createdAt: Date.now(),
+      createdAt: now,
+      // When the tab entered this collection; same rule as src/lib/tab-records.js (#141).
+      addedAt: now,
     };
     const tx = db.transaction('tabs', 'readwrite');
     tx.objectStore('tabs').put(tab);
