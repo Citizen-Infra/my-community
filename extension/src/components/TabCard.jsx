@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useLayoutEffect } from 'preact/hooks';
-import { removeTab, moveTab, allTabs, archiveTab } from '../store/tabs';
+import { removeTab, moveTab, allTabs, archiveTab, renameTab } from '../store/tabs';
 import { collections, archiveCollection, touchCollection } from '../store/collections';
 import { tabSort } from '../store/sort';
 import { getFaviconUrl, getDomain } from '../lib/favicon';
@@ -15,6 +15,9 @@ export function TabCard({ tab, tabDrag }) {
   const favicon = getFaviconUrl(tab.url);
   const [showMenu, setShowMenu] = useState(false);
   const [anchor, setAnchor] = useState(null);
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [draftTitle, setDraftTitle] = useState('');
+  const titleInputRef = useRef(null);
   const menuRef = useRef(null);
   const moveMenuRef = useRef(null);
   const moveButtonRef = useRef(null);
@@ -83,8 +86,30 @@ export function TabCard({ tab, tabDrag }) {
   };
 
   const handleClick = () => {
+    if (editingTitle) return;
     chrome.tabs.create({ url: tab.url });
   };
+
+  // Rename (#143): the pencil sits by the title, away from Archive and Remove.
+  // Enter or blur saves; Escape cancels; an empty field restores the page title.
+  const startRename = (e) => {
+    e.stopPropagation();
+    setDraftTitle(displayTitle(tab));
+    setEditingTitle(true);
+  };
+  const saveRename = async () => {
+    if (!editingTitle) return;
+    setEditingTitle(false);
+    await renameTab(tab.id, draftTitle);
+  };
+  const handleTitleKey = (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); saveRename(); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setEditingTitle(false); }
+  };
+
+  useLayoutEffect(() => {
+    if (editingTitle) titleInputRef.current?.select();
+  }, [editingTitle]);
 
   const handleRemove = async (e) => {
     e.stopPropagation();
@@ -115,7 +140,7 @@ export function TabCard({ tab, tabDrag }) {
     <div
       class="tab-card"
       onClick={handleClick}
-      draggable={tabSort.value === 'manual'}
+      draggable={tabSort.value === 'manual' && !editingTitle}
       onDragStart={(e) => tabDrag.onDragStart(e, tab)}
       onDragOver={(e) => tabDrag.onDragOver(e, tab.id)}
       onDragLeave={(e) => tabDrag.onDragLeave(e)}
@@ -131,7 +156,39 @@ export function TabCard({ tab, tabDrag }) {
         }}
       />
       <div class="tab-info">
-        <div class="tab-title" title={displayTitle(tab)}>{displayTitle(tab)}</div>
+        {editingTitle ? (
+          <input
+            ref={titleInputRef}
+            class="tab-title-input"
+            value={draftTitle}
+            placeholder={tab.title}
+            aria-label="Tab title"
+            onInput={(e) => setDraftTitle(e.target.value)}
+            onKeyDown={handleTitleKey}
+            onBlur={saveRename}
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+          />
+        ) : (
+          <div class="tab-title-row">
+            <div
+              class="tab-title"
+              title={tab.customTitle ? `${tab.customTitle} (page title: ${tab.title})` : tab.title}
+            >
+              {displayTitle(tab)}
+            </div>
+            <button
+              class="tab-rename-btn"
+              onClick={startRename}
+              title="Rename tab"
+              aria-label="Rename tab"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+              </svg>
+            </button>
+          </div>
+        )}
         <div class="tab-domain" title={tab.url}>{getDomain(tab.url)}</div>
       </div>
       <div class={`tab-actions ${showMenu ? 'menu-open' : ''}`} ref={menuRef}>

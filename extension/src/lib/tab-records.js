@@ -41,12 +41,12 @@ export function sortTabs(tabs, mode) {
   return copy.sort((a, b) => a.order - b.order); // manual
 }
 
-// Set or clear the user's title. An empty value means "use the page's title",
-// so the field is removed rather than stored empty.
+// Set or clear the user's title. An empty value, or the page's own title typed
+// back, means "use the page's title", so the field is removed.
 export function withCustomTitle(tab, value) {
   const trimmed = (value || '').trim();
   const { customTitle, ...rest } = tab;
-  return trimmed ? { ...rest, customTitle: trimmed } : rest;
+  return trimmed && trimmed !== tab.title ? { ...rest, customTitle: trimmed } : rest;
 }
 
 export function tabMatchesQuery(tab, query) {

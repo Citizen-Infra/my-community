@@ -71,6 +71,9 @@ const cleared = withCustomTitle(renamed, '   ');
 assert(!('customTitle' in cleared), 'clearing the field removes the custom title');
 assert(displayTitle(cleared) === 'Home', 'clearing restores the page title');
 
+const sameAsPage = withCustomTitle(renamed, ' Home ');
+assert(!('customTitle' in sameAsPage), "typing the page's own title back clears the custom title");
+
 assert(tabMatchesQuery(renamed, 'pricing'), 'search matches the custom title');
 assert(tabMatchesQuery(renamed, 'home'), 'search still matches the page title');
 assert(tabMatchesQuery(renamed, 'example.test'), 'search still matches the url');
