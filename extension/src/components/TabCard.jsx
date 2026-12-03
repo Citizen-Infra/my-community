@@ -6,6 +6,7 @@ import { getFaviconUrl, getDomain } from '../lib/favicon';
 import { displayTitle } from '../lib/tab-records';
 import { chooseMenuPlacement, shouldCloseMenuOnScroll } from '../lib/menu-placement';
 import { destructiveActionGuard } from '../lib/action-guard';
+import { createRenameSession } from '../lib/rename-session';
 
 export function TabCard({ tab, tabDrag }) {
   // Derived, never read from the record. Tabs saved before #92 have a
@@ -18,6 +19,8 @@ export function TabCard({ tab, tabDrag }) {
   const [editingTitle, setEditingTitle] = useState(false);
   const [draftTitle, setDraftTitle] = useState('');
   const titleInputRef = useRef(null);
+  const renameSession = useRef(null);
+  if (!renameSession.current) renameSession.current = createRenameSession();
   const menuRef = useRef(null);
   const moveMenuRef = useRef(null);
   const moveButtonRef = useRef(null);
@@ -35,6 +38,8 @@ export function TabCard({ tab, tabDrag }) {
     const handleScroll = (e) => {
       if (shouldCloseMenuOnScroll(moveMenuRef.current, e.target)) close();
     };
+    // Capture phase, so this runs before the search bar's Escape handler (also
+    // on document) and stops it: closing the menu must not clear the search.
     const handleKey = (e) => {
       if (e.key !== 'Escape') return;
       e.stopPropagation();
@@ -42,12 +47,12 @@ export function TabCard({ tab, tabDrag }) {
       moveButtonRef.current?.focus();
     };
     document.addEventListener('mousedown', handleClick);
-    document.addEventListener('keydown', handleKey);
+    document.addEventListener('keydown', handleKey, true);
     window.addEventListener('scroll', handleScroll, true);
     window.addEventListener('resize', close);
     return () => {
       document.removeEventListener('mousedown', handleClick);
-      document.removeEventListener('keydown', handleKey);
+      document.removeEventListener('keydown', handleKey, true);
       window.removeEventListener('scroll', handleScroll, true);
       window.removeEventListener('resize', close);
     };
@@ -95,16 +100,25 @@ export function TabCard({ tab, tabDrag }) {
   const startRename = (e) => {
     e.stopPropagation();
     setDraftTitle(displayTitle(tab));
+    renameSession.current.begin();
     setEditingTitle(true);
   };
-  const saveRename = async () => {
-    if (!editingTitle) return;
+  // Removing the focused input fires blur, so Enter and Escape both end in a
+  // blur; the session lets only the first decision count.
+  const saveRename = async (e) => {
+    const value = e?.target?.value ?? draftTitle;
+    if (!renameSession.current.commit()) return;
     setEditingTitle(false);
-    await renameTab(tab.id, draftTitle);
+    await renameTab(tab.id, value);
   };
   const handleTitleKey = (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); saveRename(); }
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setEditingTitle(false); }
+    if (e.key === 'Enter') { e.preventDefault(); saveRename(e); }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      renameSession.current.cancel();
+      setEditingTitle(false);
+    }
   };
 
   useLayoutEffect(() => {
